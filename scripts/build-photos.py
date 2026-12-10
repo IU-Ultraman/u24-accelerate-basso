@@ -2,7 +2,7 @@
 """Build web-ready team headshots and meeting photos from the originals.
 
 Originals live in assets/APRICOT Team photos/, assets/BSO-AD/, assets/ODFA/,
-assets/PHASES/ and assets/July*.jpg. They are camera/press originals (some over
+assets/PHASES/, assets/EAB & Coordination Center/ and assets/July*.jpg. They are camera/press originals (some over
 10 MB), so they are not committed or deployed; this script derives the small,
 uniform files the site actually loads:
 
@@ -12,8 +12,9 @@ uniform files the site actually loads:
 Headshots are cropped to a square whose side is the short edge of the original,
 centred horizontally and biased toward the top (faces sit above centre in a
 headshot). FOCUS_OVERRIDES nudges the crop for photos where the subject is not
-centred. SLIDE_CROPS first reapplies a crop someone already chose for a photo,
-for originals that were pulled out of a slide deck. Re-run after adding
+centred. PRE_CROPS first trims an original before the square crop: to reapply
+a crop someone already chose in a slide deck, to cut away screenshot margins,
+or to frame a tall portrait as head and shoulders. Re-run after adding
 originals:
 
     python3 scripts/build-photos.py
@@ -49,7 +50,7 @@ HEADSHOTS = {
     "APRICOT Team photos/Micaela Santilli.jpg": "Micaela Santilli",
     # --- BSO-AD ----------------------------------------------------------
     "BSO-AD/Cui Tao.png": "Cui Tao",
-    "BSO-AD/Jiang Bian.png": "Jiang Bian",
+    # Jiang Bian's headshot comes from the coordination-center set below.
     "BSO-AD/Fang Li.png": "Fang Li",
     "BSO-AD/Haifang Li.png": "Haifang Li",
     "BSO-AD/Yue Yu.jpg": "Yue Yu",
@@ -84,6 +85,18 @@ HEADSHOTS = {
     "PHASES/Regina Hurley.jpg": "Regina Hurley",
     "PHASES/Maxime Jublou.jpg": "Maxime Jublou",
     "PHASES/Jeremy Ravenel.png": "Jeremy Ravenel",
+    # --- External Advisory Board & Coordinating Center -------------------
+    "EAB & Coordination Center/Jiang Bian.jpg": "Jiang Bian",
+    "EAB & Coordination Center/mark-musen.jpg": "Mark Musen",
+    "EAB & Coordination Center/Janine Simmons.jpg": "Janine Simmons",
+    "EAB & Coordination Center/Sarah Zappone.jpg": "Sarah Zappone",
+    "EAB & Coordination Center/ManoharanSneha_crop.jpg": "Sneha Manoharan",
+    "EAB & Coordination Center/Cate Hartley.jpg": "Catherine Hartley",
+    "EAB & Coordination Center/Timothy Strauman.jpg": "Timothy Strauman",
+    "EAB & Coordination Center/Bruce Chorpita.jpg": "Bruce Chorpita",
+    "EAB & Coordination Center/Chris Mungall.jpeg": "Chris Mungall",
+    "EAB & Coordination Center/Licong Cui.jpg": "Licong Cui",
+    "EAB & Coordination Center/Nancy Kassam-Adams.jpg": "Nancy Kassam-Adams",
 }
 
 # Headshots supplied for people who do not appear on any team roster on the site.
@@ -98,12 +111,19 @@ FOCUS_OVERRIDES = {
 DEFAULT_FOCUS = (0.5, 0.12)
 
 # slug -> (left, top, right, bottom) fractions trimmed off the original before
-# the square crop. These are the crops the slide author applied in PowerPoint
-# (<a:srcRect> on the picture), copied exactly so the photo is framed the way
-# its owner chose rather than from the raw, uncropped file.
-SLIDE_CROPS = {
+# the square crop.
+PRE_CROPS = {
+    # Crops the PHASES slide's author applied in PowerPoint (<a:srcRect> on the
+    # picture), copied exactly so each photo is framed the way its owner chose.
     "regina-hurley": (0.16673, 0.22475, 0.16068, 0.0),  # raw file is mostly library
     "julie-bowker": (0.0, 0.0, 0.0, 0.17756),
+    # The supplied file is a screenshot: a white margin and a thin black frame
+    # around a 122x122 photo. Keep only the photo, or the frame shows in the
+    # circle.
+    "catherine-hartley": (0.106, 0.087, 0.0861, 0.029),
+    # A tall 2400x3201 portrait down to the waist; framed as head and
+    # shoulders so the face sits at the size it has in the other headshots.
+    "sneha-manoharan": (0.125, 0.0, 0.125, 0.4377),
 }
 
 MEETINGS = {
@@ -162,8 +182,8 @@ def build_headshots():
         slug = slugify(person)
         im = load_rgb(src)
         orig = im.size
-        if slug in SLIDE_CROPS:
-            im = trim(im, SLIDE_CROPS[slug])
+        if slug in PRE_CROPS:
+            im = trim(im, PRE_CROPS[slug])
         im = square_crop(im, FOCUS_OVERRIDES.get(slug, DEFAULT_FOCUS))
         # Small originals are common here; upscaling them to a uniform 400px
         # only invents blur, so clamp the target to the source's own size with
