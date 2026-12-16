@@ -48,14 +48,13 @@ HEADSHOTS = {
     "APRICOT Team photos/Paulina Schenk.jpg": "Paulina Schenk",
     "APRICOT Team photos/Carolina Silva.jpg": "Carolina Silva",
     "APRICOT Team photos/Micaela Santilli.jpg": "Micaela Santilli",
+    "APRICOT Team photos/Renuka Vepachedu.jpg": "Renuka Vepachedu",
     # --- BSO-AD ----------------------------------------------------------
     "BSO-AD/Cui Tao.png": "Cui Tao",
     # Jiang Bian's headshot comes from the coordination-center set below.
     "BSO-AD/Fang Li.png": "Fang Li",
     "BSO-AD/Haifang Li.png": "Haifang Li",
     "BSO-AD/Yue Yu.jpg": "Yue Yu",
-    "BSO-AD/Weiguo Cao.png": "Weiguo Cao",
-    "BSO-AD/Rakesh Kumar.jpg": "Rakesh Kumar",
     "BSO-AD/Issac H. Clark.jpg": "Isaac H. Clark",  # supplied file misspells "Isaac"
     "BSO-AD/Xing He.jpg": "Xing He",
     "BSO-AD/Xuguang Ai.jpg": "Xuguang Ai",
@@ -101,7 +100,10 @@ HEADSHOTS = {
 
 # Headshots supplied for people who do not appear on any team roster on the site.
 # Left unbuilt on purpose - adding a face needs a name, role and affiliation.
-UNMATCHED = []
+UNMATCHED = [
+    "BSO-AD/Weiguo Cao.png",
+    "BSO-AD/Rakesh Kumar.jpg",
+]
 
 # slug -> (x_bias, y_bias) in 0..1 over the unused margin. Default (0.5, 0.12):
 # horizontally centred, biased toward the top.
